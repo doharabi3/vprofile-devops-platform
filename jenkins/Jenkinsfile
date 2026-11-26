@@ -1,0 +1,39 @@
+
+pipeline {
+    agent {
+        label 'windows-build-agent'
+    }
+
+    options {
+        timestamps()
+    }
+
+    stages {
+        stage('Build and Unit Tests') {
+            steps {
+                dir('application') {
+                    bat 'mvn -B clean package'
+                }
+            }
+        }
+
+        stage('Archive WAR Artifact') {
+            steps {
+                archiveArtifacts(
+                    artifacts: 'application/target/*.war',
+                    fingerprint: true
+                )
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'VProfile CI Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'VProfile CI Pipeline failed. Check the console output.'
+        }
+    }
+}

@@ -1,0 +1,26 @@
+
+# Vagrant generated files
+.vagrant/
+Vagrantfile.backup
+*.backup
+
+# VirtualBox VM files
+*.vdi
+*.vmdk
+*.vbox
+*.vbox-prev
+*.ova
+
+# Logs
+*.log
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,33 @@
+﻿# Maven build output
+**/target/
+*.war
+*.jar
+*.class
+
+# Vagrant and VirtualBox
+.vagrant/
+**/.vagrant/
+*.vdi
+*.vmdk
+*.vbox
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/secrets*
+**/*credentials*
+**/*.pem
+**/*.ppk
+**/id_rsa*
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
