@@ -25,15 +25,35 @@ pipeline {
                 )
             }
         }
+
+        stage('Deploy to app01') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: 'app01-deploy-key',
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USER'
+                    )
+                ]) {
+                    bat '''
+                        scp -i "%SSH_KEY%" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P 2200 "application\\target\\vprofile-v2.war" "%SSH_USER%@127.0.0.1:/tmp/vprofile-v2.war"
+
+                        scp -i "%SSH_KEY%" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P 2200 "jenkins\\deploy-to-app01.sh" "%SSH_USER%@127.0.0.1:/tmp/deploy-to-app01.sh"
+
+                        ssh -i "%SSH_KEY%" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -p 2200 "%SSH_USER%@127.0.0.1" "sed -i 's/\\r$//' /tmp/deploy-to-app01.sh && bash /tmp/deploy-to-app01.sh"
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'VProfile CI Pipeline completed successfully!'
+            echo 'VProfile CI/CD Pipeline completed successfully!'
         }
 
         failure {
-            echo 'VProfile CI Pipeline failed. Check the console output.'
+            echo 'VProfile CI/CD Pipeline failed. Check the console output.'
         }
     }
 }
