@@ -36,9 +36,19 @@ pipeline {
                     )
                 ]) {
                     bat '''
+                        icacls "%SSH_KEY%" /inheritance:r
+                        if errorlevel 1 exit /b 1
+
+                        icacls "%SSH_KEY%" /grant:r "desktop-lgls75j\bet:R"
+                        if errorlevel 1 exit /b 1
+
+                        icacls "%SSH_KEY%"
+
                         scp -i "%SSH_KEY%" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P 2200 "application\\target\\vprofile-v2.war" "%SSH_USER%@127.0.0.1:/tmp/vprofile-v2.war"
+                        if errorlevel 1 exit /b 1
 
                         scp -i "%SSH_KEY%" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -P 2200 "jenkins\\deploy-to-app01.sh" "%SSH_USER%@127.0.0.1:/tmp/deploy-to-app01.sh"
+                        if errorlevel 1 exit /b 1
 
                         ssh -i "%SSH_KEY%" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -p 2200 "%SSH_USER%@127.0.0.1" "sed -i 's/\\r$//' /tmp/deploy-to-app01.sh && bash /tmp/deploy-to-app01.sh"
                     '''
